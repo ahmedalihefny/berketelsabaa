@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d35">
+  <meta name="description" content="بوابة بركة السبع وقراها - أخبار محلية، خدمات، ودليل المحلات والأنشطة التجارية.">
+  <title>بوابة بركة السبع وقراها</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="topline"><div class="container top-inner"><span>بوابتك لمعرفة أخبار وخدمات مركز بركة السبع</span><span id="today"></span></div></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#" aria-label="بوابة بركة السبع وقراها">
+        <div class="brand-mark">♌</div>
+        <div><strong>بوابة بركة السبع</strong><small>وقــــراهــــا · BERKET EL SABAA</small></div>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
+      <nav id="mainNav">
+        <a class="active" href="#home">الرئيسية</a><a href="#news">الأخبار</a><a href="#villages">القرى</a>
+        <a href="#directory">دليل المحلات</a><a href="#services">الخدمات</a><a href="#advertise">أعلن معنا</a>
+      </nav>
+      <a class="header-cta" href="#add-business">أضف نشاطك التجاري <b>＋</b></a>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="breaking"><div class="container breaking-inner"><b>آخر الأخبار</b><div class="ticker"><span>مرحباً بكم في بوابة بركة السبع وقراها — نافذتكم للأخبار والخدمات والأنشطة التجارية.</span></div></div></section>
+
+    <section class="hero container">
+      <div class="hero-copy">
+        <span class="eyebrow">من قلب بركة السبع</span>
+        <h1>كل ما يهمك في<br><em>بركة السبع وقراها</em></h1>
+        <p>منصة محلية تجمع الأخبار والخدمات ودليل المحلات والمطاعم في مكان واحد؛ لتبقى قريباً من كل ما يحدث حولك.</p>
+        <div class="hero-actions"><a class="btn btn-gold" href="#news">تصفح آخر الأخبار</a><a class="btn btn-outline" href="#directory">اكتشف الأنشطة التجارية</a></div>
+        <div class="hero-points"><span>✓ أخبار المركز وقراه</span><span>✓ دليل تجاري محلي</span><span>✓ خدمات تهم المواطنين</span></div>
+      </div>
+      <div class="hero-art">
+        <div class="ring"></div><div class="lion">♌</div>
+        <div class="hero-badge"><b>بركة السبع</b><small>وقراها في قلب الحدث</small></div>
+        <div class="art-caption">BERKET EL SABAA</div>
+      </div>
+    </section>
+
+    <section class="ad-strip container" id="advertise">
+      <div><span class="ad-label">مساحة إعلانية</span><h2>اجعل نشاطك أمام أهالي بركة السبع</h2><p>احجز مكانك الإعلاني في بوابة بركة السبع وقراها.</p></div>
+      <a class="btn btn-dark" href="#add-business">احجز إعلانك الآن</a>
+    </section>
+
+    <section class="section container" id="news">
+      <div class="section-head"><div><span class="eyebrow">ابقَ على اطلاع</span><h2>أحدث الأخبار</h2><p>تابع أخبار المدينة والقرى والخدمات المحلية.</p></div><a class="text-link" href="#news">كل الأخبار ←</a></div>
+      <div class="news-grid" id="newsGrid"></div>
+    </section>
+
+    <section class="village-section" id="villages">
+      <div class="container">
+        <div class="section-head light"><div><span class="eyebrow">المركز بكل قراه</span><h2>اكتشف بركة السبع وقراها</h2><p>اختر القرية للوصول إلى أخبارها وخدماتها وأنشطتها التجارية.</p></div><span class="map-soon">الخريطة التفاعلية قريباً</span></div>
+        <div class="village-layout">
+          <div class="village-list" id="villageList"></div>
+          <div class="map-card"><div class="map-grid"></div><div class="map-pin">●</div><div class="map-center">بركة السبع<br><small>مركز ومدينة</small></div><div class="map-note">سيتم إضافة خريطة تفاعلية دقيقة للقرى ومواقع الخدمات في مرحلة لاحقة.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="directory">
+      <div class="section-head"><div><span class="eyebrow">دليلك المحلي</span><h2>دليل المحلات والأنشطة</h2><p>ابحث عن المطاعم والمتاجر والخدمات القريبة منك.</p></div><a class="text-link" href="#add-business">أضف نشاطك ←</a></div>
+      <div class="category-grid">
+        <a class="category-card" href="#add-business"><span>🍽️</span><b>مطاعم ومأكولات</b><small>مطاعم · وجبات · حلويات</small></a>
+        <a class="category-card" href="#add-business"><span>☕</span><b>كافيهات</b><small>كافيهات ومقاهٍ</small></a>
+        <a class="category-card" href="#add-business"><span>👕</span><b>ملابس وأقمشة</b><small>رجالي · حريمي · أطفال</small></a>
+        <a class="category-card" href="#add-business"><span>🛒</span><b>متاجر وسوبر ماركت</b><small>تسوق واحتياجات يومية</small></a>
+        <a class="category-card" href="#add-business"><span>🩺</span><b>طب وصيدليات</b><small>عيادات · معامل · صيدليات</small></a>
+        <a class="category-card" href="#add-business"><span>🏠</span><b>عقارات</b><small>بيع · شراء · إيجار</small></a>
+        <a class="category-card" href="#add-business"><span>🔧</span><b>خدمات وصيانة</b><small>حرفيون · صيانة · خدمات</small></a>
+        <a class="category-card" href="#add-business"><span>🚗</span><b>سيارات ونقل</b><small>معارض · قطع غيار · نقل</small></a>
+      </div>
+    </section>
+
+    <section class="services-band" id="services"><div class="container services-inner"><div><span class="eyebrow">معلومات تهمك</span><h2>الخدمات في مكان واحد</h2><p>دليل للخدمات العامة والمرافق وأرقام التواصل المهمة داخل المركز وقراه.</p></div><div class="service-chips"><span>المصالح الحكومية</span><span>الصحة والطوارئ</span><span>التعليم</span><span>المواصلات</span><span>مكاتب البريد</span></div></div></section>
+
+    <section class="join-section container" id="add-business">
+      <div class="join-card"><div><span class="eyebrow">لأصحاب الأنشطة التجارية</span><h2>خلّي نشاطك معروف لأهالي بركة السبع</h2><p>قريباً يمكنك إضافة محلّك بنفسك، واختيار القسم والقرية وإرفاق الصور وبيانات التواصل. ستراجع الإدارة الطلب قبل ظهوره على الموقع.</p></div><a class="btn btn-gold" href="mailto:portal@berketelsabaa.com?subject=طلب%20إضافة%20نشاط%20تجاري">سجّل نشاطك التجاري</a></div>
+    </section>
+
+    <section class="section container" id="social">
+      <div class="social-card"><div><span class="eyebrow">تابعنا باستمرار</span><h2>بوابة بركة السبع وقراها على فيسبوك</h2><p>تابع الصفحة للحصول على التحديثات، وشارك أخبار منطقتك معانا.</p></div><a class="btn btn-dark" href="https://www.facebook.com/BerketElSab3" target="_blank" rel="noopener">زيارة صفحة فيسبوك ↗</a></div>
+    </section>
+  </main>
+
+  <footer><div class="container footer-inner"><div class="brand footer-brand"><div class="brand-mark">♌</div><div><strong>بوابة بركة السبع</strong><small>وقــــراهــــا · BERKET EL SABAA</small></div></div><p>منصة محلية للأخبار والخدمات والدليل التجاري.</p><small>© <span id="year"></span> بوابة بركة السبع وقراها — جميع الحقوق محفوظة.</small></div></footer>
+
+  <div class="popup-backdrop" id="welcomePopup" aria-hidden="true"><div class="popup"><button id="closePopup" class="popup-close" aria-label="إغلاق">×</button><span class="ad-label">مساحة إعلانية</span><div class="popup-icon">📣</div><h2>مساحة إعلانك هنا</h2><p>يمكن لأصحاب الأنشطة التجارية الإعلان أمام زوار بوابة بركة السبع وقراها.</p><a class="btn btn-gold" href="#advertise">اعرف تفاصيل الإعلان</a></div></div>
+  <script src="script.js"></script>
+</body>
+</html>
