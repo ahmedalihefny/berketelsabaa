@@ -12,3 +12,33 @@ const supabaseClient = window.supabase.createClient(
 window.portalDb = supabaseClient;
 
 console.log('Supabase connected successfully');
+// اختبار الاتصال بقاعدة البيانات
+(async function () {
+    const { data, error } = await window.portalDb
+        .from('villages')
+        .select('id')
+        .limit(1);
+
+    const status = document.createElement('div');
+
+    status.style.cssText = `
+        position:fixed;
+        bottom:15px;
+        left:15px;
+        z-index:99999;
+        background:#102438;
+        color:white;
+        padding:12px 18px;
+        border-radius:10px;
+        font-size:14px;
+        direction:rtl;
+    `;
+
+    status.textContent = error
+        ? 'تعذر الاتصال بقاعدة البيانات: ' + error.message
+        : 'تم الاتصال بقاعدة البيانات بنجاح ✓';
+
+    document.body.appendChild(status);
+
+    console.log('Supabase test:', { data, error });
+})();
