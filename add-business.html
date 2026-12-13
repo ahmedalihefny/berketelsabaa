@@ -1,0 +1,17 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b30"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="styles.css"><title>إضافة نشاط | بوابة بركة السبع</title></head><body>
+<div class="topline"><div class="wrap top-inner"><span>أضف نشاطك إلى دليل بركة السبع وقراها</span><a href="index.html">العودة للرئيسية</a></div></div><header class="header"><div class="wrap head-inner"><a class="brand" href="index.html"><img src="assets/lion-logo.jpg" class="brand-logo" alt=""><span><strong>بوابة بركة السبع وقراها</strong><small>BERKET EL SABAA</small></span></a></div></header>
+<main class="wrap inner-page"><section class="admin-box submission-box"><span class="eyebrow">انضم إلى دليلنا المحلي</span><h1>إضافة محل أو نشاط</h1><p class="detail-meta">املأ البيانات وارفع الصور. لن يظهر نشاطك إلا بعد مراجعته واعتماده من الإدارة.</p>
+<form id="business-form" class="portal-form">
+<label>اسم المحل أو النشاط *</label><input name="business_name" required maxlength="150">
+<div class="admin-row"><div><label>القسم *</label><select name="category_id" id="business-category" required><option value="">اختر القسم</option></select></div><div><label>القرية *</label><select name="village_id" id="business-village" required><option value="">اختر القرية</option></select></div></div>
+<label>اسم صاحب النشاط *</label><input name="owner_name" required maxlength="120">
+<div class="admin-row"><div><label>رقم الهاتف *</label><input name="phone" required type="tel"></div><div><label>رقم واتساب</label><input name="whatsapp" type="tel"></div></div>
+<label>العنوان بالتفصيل *</label><input name="address" required maxlength="250" placeholder="اسم الشارع أو علامة مميزة">
+<div class="location-box"><b>الموقع على الخريطة</b><p>اضغط لتحديد موقع المحل الحالي، ويُفضّل أن تكون بالقرب منه.</p><button type="button" id="get-location" class="btn outline-dark">تحديد موقعي الحالي</button><span id="location-status">لم يتم تحديد الموقع بعد</span><input type="hidden" name="latitude" id="latitude"><input type="hidden" name="longitude" id="longitude"></div>
+<label>وصف النشاط والخدمات</label><textarea name="description" rows="4" maxlength="1500"></textarea>
+<label>الصورة الرئيسية للمحل *</label><input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp" required><small class="form-hint">JPG أو PNG أو WEBP، بحد أقصى 5 ميجابايت.</small>
+<label>صور إضافية للمحل (اختياري)</label><input type="file" id="gallery-files" accept="image/jpeg,image/png,image/webp" multiple><small class="form-hint">يمكن اختيار عدة صور، بحد أقصى 8 صور.</small>
+<label>صور المنيو (للمطاعم والكافيهات فقط)</label><input type="file" id="menu-files" accept="image/jpeg,image/png,image/webp" multiple><small class="form-hint">يمكن اختيار عدة صور للمنيو، بحد أقصى 8 صور.</small>
+<button type="submit" class="btn gold submit-btn">إرسال النشاط للمراجعة</button><div id="business-form-message" role="status" class="detail-meta"></div>
+</form></section></main><footer><div class="wrap footer-inner"><p>أخبارنا.. خدماتنا.. تجارنا.. من قلب بركة السبع.</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="add-business.js"></script></body></html>
