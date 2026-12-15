@@ -34,3 +34,14 @@ BEGIN
 END $$;
 
 NOTIFY pgrst, 'reload schema';
+
+
+-- إصلاح صلاحيات القراءة العامة بشكل مباشر (لا يعتمد على is_active)
+GRANT SELECT ON TABLE public.business_categories TO anon, authenticated;
+DROP POLICY IF EXISTS "public read all business categories" ON public.business_categories;
+DROP POLICY IF EXISTS "public read active business categories" ON public.business_categories;
+CREATE POLICY "public read all business categories"
+ON public.business_categories
+FOR SELECT TO anon, authenticated
+USING (true);
+NOTIFY pgrst, 'reload schema';
