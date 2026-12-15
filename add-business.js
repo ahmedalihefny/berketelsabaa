@@ -1,3 +1,4 @@
+(()=>{
 const db = window.portalDb;
 const form = document.getElementById('business-form');
 const msg = document.getElementById('business-form-message');
@@ -121,3 +122,4 @@ form.addEventListener('submit', async event => {
 });
 
 fillBusinessCategories();
+})();
