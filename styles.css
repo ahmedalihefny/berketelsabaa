@@ -57,3 +57,5 @@
 .section-admin-edit{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-inline-start:auto;padding:8px 13px;border-radius:999px;background:#10243d;color:#f4cf7a;border:1px solid #c49a4b;font-size:11px;font-weight:900;text-decoration:none;box-shadow:0 5px 14px #10243d20;transition:transform .2s,background .2s}
 .section-admin-edit:hover{background:#1b3b60;transform:translateY(-2px)}
 @media(max-width:650px){.section-admin-edit{font-size:10px;padding:7px 10px}.section-head{align-items:flex-start}.section-head>div{max-width:100%}}
+
+.visitor-counter{margin:14px auto 8px;padding:10px 16px;border:1px solid rgba(202,165,91,.35);border-radius:12px;background:rgba(202,165,91,.08);color:inherit;text-align:center;font-size:.92rem}.visitor-counter strong{color:#c79b4b;font-weight:800}
