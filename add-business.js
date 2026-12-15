@@ -1,4 +1,3 @@
-(()=>{
 const db = window.portalDb;
 const form = document.getElementById('business-form');
 const msg = document.getElementById('business-form-message');
@@ -89,7 +88,11 @@ form.addEventListener('submit', async event => {
     const whatsapp = fd.get('whatsapp') ? egyptPhone(fd.get('whatsapp')) : null;
     const locationUrl = String(fd.get('location_url') || '').trim() || null;
     if (locationUrl && !/^https:\/\//i.test(locationUrl)) throw new Error('رابط الموقع يجب أن يبدأ بـ https://');
+    // نولّد المعرف في المتصفح حتى لا نحتاج إلى .select() بعد الإدخال؛
+    // لأن .select() يتطلب سياسة SELECT على business_submissions وهي (عن قصد) غير متاحة للزوار.
+    const submissionId = crypto.randomUUID();
     const payload = {
+      id: submissionId,
       business_name: String(fd.get('business_name') || '').trim(),
       owner_name: String(fd.get('owner_name') || '').trim(),
       phone,
@@ -100,11 +103,11 @@ form.addEventListener('submit', async event => {
       cover_image_url: coverUrl,
       location_url: locationUrl
     };
-    const { data: submission, error } = await db.from('business_submissions').insert(payload).select('id').single();
+    const { error } = await db.from('business_submissions').insert(payload);
     if (error) throw error;
     const media = [];
-    for (const file of gallery) media.push({ submission_id: submission.id, media_url: await upload(file, 'gallery'), media_type:'gallery' });
-    for (const file of menus) media.push({ submission_id: submission.id, media_url: await upload(file, 'menu'), media_type:'menu' });
+    for (const file of gallery) media.push({ submission_id: submissionId, media_url: await upload(file, 'gallery'), media_type:'gallery' });
+    for (const file of menus) media.push({ submission_id: submissionId, media_url: await upload(file, 'menu'), media_type:'menu' });
     if (media.length) {
       const { error: mediaError } = await db.from('business_submission_media').insert(media);
       if (mediaError) throw mediaError;
@@ -122,4 +125,3 @@ form.addEventListener('submit', async event => {
 });
 
 fillBusinessCategories();
-})();
