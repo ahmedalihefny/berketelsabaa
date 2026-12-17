@@ -63,8 +63,8 @@ async function loadAds() {
     el('admin-list').innerHTML = current.map(a => `
         <div class="admin-item">
             <span>
-                <b>${a.title || 'إعلان'}</b>
-                — ${a.placement}
+                <b>${esc(a.title || 'إعلان')}</b>
+                — ${esc(a.placement)}
                 — ${a.active ? 'نشط' : 'متوقف'}
             </span>
 

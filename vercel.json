@@ -1,0 +1,111 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stable"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/news.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Pinterest).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/news-share"
+    },
+    {
+      "source": "/business.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Pinterest).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/share?type=business"
+    },
+    {
+      "source": "/market.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Pinterest).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/share?type=market"
+    },
+    {
+      "source": "/offers.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Pinterest).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/share?type=offer"
+    },
+    {
+      "source": "/charity.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Pinterest).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/share?type=charity"
+    }
+  ]
+}

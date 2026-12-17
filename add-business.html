@@ -1,17 +1,18 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b30"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="styles.css"><title>إضافة نشاط | بوابة بركة السبع</title></head><body>
 <div class="topline"><div class="wrap top-inner"><span>أضف نشاطك إلى دليل بركة السبع وقراها</span><a href="offers.html">العروض</a><a href="market.html">سوق البركة</a> <a href="index.html">العودة للرئيسية</a></div></div><header class="header"><div class="wrap head-inner"><a class="brand brand-mark-only" href="index.html"><img src="assets/lion-logo.jpg" class="brand-logo" alt="شعار البوابة"></a><div class="header-banner-slot"><img src="assets/header-banner.jpg" alt="بوابة بركة السبع وقراها"></div><a class="header-add-business" href="add-business.html">＋ أضف محلك أو مشروعك</a></div></header>
-<main class="wrap inner-page"><section class="admin-box submission-box"><span class="eyebrow">انضم إلى دليلنا المحلي</span><h1>إضافة محل أو نشاط</h1><p class="detail-meta">املأ البيانات وارفع الصور. سيظهر نشاطك تلقائيًا في الدليل، ويمكن للإدارة إزالة المحتوى المخالف.</p>
-<form id="business-form" class="portal-form">
-<label>اسم المحل أو النشاط *</label><input name="business_name" required maxlength="150">
+<main class="wrap inner-page"><section class="admin-box submission-box"><span class="eyebrow">انضم إلى دليلنا المحلي</span><h1>إضافة محل أو نشاط</h1><p class="detail-meta">املأ البيانات وارفع الصور. سيظهر نشاطك في الدليل بعد مراجعة سريعة من الإدارة (أو فورًا إن كان النشر التلقائي مفعّلًا). يمكن للإدارة إزالة أي محتوى مخالف.</p>
+<form id="business-form" class="portal-form"><div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);opacity:0;pointer-events:none" aria-hidden="true"><label>لا تملأ هذا الحقل</label><input name="website" id="hp-field" tabindex="-1" autocomplete="off"></div>
+<label>اسم المحل أو النشاط *</label><input name="business_name" required minlength="2" maxlength="150">
 <label>القسم *</label><select name="category_id" id="business-category" required><option value="">اختر القسم</option></select>
 <label>اسم صاحب النشاط *</label><input name="owner_name" required maxlength="120">
-<div class="admin-row"><div><label>رقم الهاتف *</label><input name="phone" required type="tel"></div><div><label>رقم واتساب</label><input name="whatsapp" type="tel"></div></div>
+<div class="admin-row"><div><label>رقم الهاتف *</label><input name="phone" required type="tel" inputmode="tel" placeholder="01012345678" autocomplete="tel"></div><div><label>رقم واتساب</label><input name="whatsapp" type="tel"></div></div>
 <label>العنوان بالتفصيل *</label><input name="address" required maxlength="250" placeholder="اسم الشارع أو علامة مميزة">
 <div class="location-box"><b>رابط الموقع على الخريطة (اختياري)</b><p>الصق رابط موقع المحل من Google Maps، أو اترك الخانة فارغة.</p><input type="url" name="location_url" id="location-url" placeholder="https://maps.app.goo.gl/..." inputmode="url"></div>
+<label>رابط صفحة المحل على فيسبوك (اختياري)</label><input type="url" name="facebook_url" id="facebook-url" placeholder="https://www.facebook.com/اسم-الصفحة" inputmode="url">
 <label>وصف النشاط والخدمات</label><textarea name="description" rows="4" maxlength="1500"></textarea>
 <label>الصورة الرئيسية للمحل *</label><input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp" required><small class="form-hint">JPG أو PNG أو WEBP، بحد أقصى 5 ميجابايت.</small>
 <label>صور إضافية للمحل (اختياري)</label><input type="file" id="gallery-files" accept="image/jpeg,image/png,image/webp" multiple><small class="form-hint">يمكن اختيار عدة صور، بحد أقصى 8 صور.</small>
 <label>صور المنيو (للمطاعم والكافيهات فقط)</label><input type="file" id="menu-files" accept="image/jpeg,image/png,image/webp" multiple><small class="form-hint">يمكن اختيار عدة صور للمنيو، بحد أقصى 8 صور.</small>
 <button type="submit" class="btn gold submit-btn">إضافة النشاط إلى الدليل</button><div id="business-form-message" role="status" class="detail-meta"></div>
 </form></section></main><footer><div class="wrap footer-inner"><p>أخبارنا.. خدماتنا.. تجارنا.. من قلب بركة السبع.</p></div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="script.js?v=20261215-share-images"></script><script src="add-business.js?v=20261215-category-scope-fix-2"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="script.js?20261215-v3"></script><script src="add-business.js?20261215-v3"></script></body></html>

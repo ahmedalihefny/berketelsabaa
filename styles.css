@@ -68,3 +68,36 @@
 .detail-cover:has(.article-main-image){height:auto}
 .market-detail-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;padding:12px;background:#f5f6f8}.market-detail-gallery img{width:100%;height:260px;object-fit:contain;background:#fff;border-radius:10px}
 @media(max-width:650px){.market-detail-gallery img{height:210px}}
+
+/* v2: معرض صور النشاط والمنيو */
+.media-section{margin-top:22px}
+.media-section h2{font-size:1.15rem;margin:0 0 10px}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.media-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block}
+.check-row{display:flex;gap:8px;align-items:center;margin:8px 0}
+
+/* v4: رسائل النموذج، معرض الخبر، النافذة المكبّرة */
+.form-status{padding:12px 14px;border-radius:12px;margin:0 0 14px;background:#eef3fb;color:#17365d;font-weight:600;line-height:1.7}
+.form-status.success{background:#e7f6ee;color:#116a3e}
+.form-status.error{background:#fdecea;color:#b42318}
+.form-status[hidden]{display:none}
+.gal-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:10px 0 16px}
+.gal-item{position:relative;margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f1f3f6}
+.gal-item img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain}
+.gal-item figcaption{position:absolute;top:4px;inset-inline-start:6px;background:#0008;color:#fff;font-size:12px;border-radius:8px;padding:0 6px}
+.gal-tools{display:flex;gap:4px;justify-content:center;padding:4px;background:#fff}
+.gal-tools button{flex:1;padding:4px 0;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-size:14px}
+.gal-tools button:disabled{opacity:.35;cursor:default}
+.news-gallery{margin-top:26px}
+.news-gallery h2{font-size:1.15rem;margin:0 0 12px}
+.news-gallery-grid{columns:2 160px;column-gap:10px}
+.news-gallery-grid button{display:block;width:100%;margin:0 0 10px;padding:0;border:0;background:#f1f3f6;border-radius:12px;overflow:hidden;cursor:zoom-in;break-inside:avoid}
+.news-gallery-grid img{display:block;width:100%;height:auto}
+.lightbox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:88vh;object-fit:contain;border-radius:8px}
+.lightbox button{position:absolute;background:#fff2;color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:24px;cursor:pointer}
+.lightbox .lb-close{top:14px;inset-inline-end:14px}
+.lightbox .lb-prev{top:50%;inset-inline-start:10px;transform:translateY(-50%)}
+.lightbox .lb-next{top:50%;inset-inline-end:10px;transform:translateY(-50%)}
+.lightbox .lb-count{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px}
