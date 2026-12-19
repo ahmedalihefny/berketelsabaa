@@ -1,0 +1,51 @@
+{
+  "name": "بوابة بركة السبع وقراها",
+  "short_name": "بركة السبع",
+  "description": "أخبار بركة السبع وقراها، المحلات وسوق البركة، والحالات الخيرية في تطبيق واحد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/app.html?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#dff0ff",
+  "theme_color": "#0d2552",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "الأخبار",
+      "url": "/app.html#news"
+    },
+    {
+      "name": "المحلات",
+      "url": "/app.html#shops"
+    },
+    {
+      "name": "سوق البركة",
+      "url": "/app.html#market"
+    },
+    {
+      "name": "الحالات الخيرية",
+      "url": "/app.html#charity"
+    }
+  ]
+}
