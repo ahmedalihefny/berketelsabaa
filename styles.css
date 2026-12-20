@@ -101,3 +101,9 @@
 .lightbox .lb-prev{top:50%;inset-inline-start:10px;transform:translateY(-50%)}
 .lightbox .lb-next{top:50%;inset-inline-end:10px;transform:translateY(-50%)}
 .lightbox .lb-count{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px}
+
+/* v7: مشاهدات الإدارة وحالات الأنشطة */
+.admin-views{background:#fff8e1;border:1px solid #ffd666;color:#7a5a00;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-weight:700;font-size:.9rem}
+.mini-tag{display:inline-block;border-radius:999px;padding:0 9px;font-size:.72rem;font-weight:700;background:#e8eef8;color:#31456b}
+.mini-tag.st-published{background:#e1f6ea;color:#0f7a43}.mini-tag.st-pending{background:#fff3d6;color:#8a5a00}.mini-tag.st-hidden,.mini-tag.st-rejected{background:#fde4e1;color:#b42318}
+.admin-actions{display:flex;flex-wrap:wrap;gap:6px}

@@ -51,7 +51,7 @@
   async function upload(file, folder) {
     checkImage(file);
     const f = await toJpeg(file);
-    if (f.size > 7 * 1024 * 1024) throw new Error('تعذر تصغير الصورة إلى أقل من 7 ميجابايت: ' + file.name);
+    if (f.size > 5 * 1024 * 1024) throw new Error('تعذر تصغير الصورة إلى أقل من 5 ميجابايت: ' + file.name);
     const ext = f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg';
     const path = `${folder}/${crypto.randomUUID()}.${ext}`;
     const { error } = await db.storage.from('portal-media').upload(path, f, { upsert: false, contentType: f.type });
@@ -258,13 +258,19 @@
   async function loadNews() {
     const box = $('admin-news-list'); if (!box) return;
     const { data, error } = await db.from('news').select('id,title,published_at,status').order('published_at', { ascending: false }).limit(40);
-    box.innerHTML = error ? `تعذر التحميل: ${esc(error.message)}` : (data || []).map(n => `<div class="admin-item"><span><b>${esc(n.title)}</b><br><small>${n.published_at ? new Date(n.published_at).toLocaleString('ar-EG') : ''}</small></span><span><button data-edit-news="${esc(n.id)}">تعديل</button> <button data-delete-news="${esc(n.id)}">حذف الخبر</button></span></div>`).join('') || 'لا توجد أخبار.';
+    const views = error ? {} : await newsViews((data || []).map(n => n.id));
+    box.innerHTML = error ? `تعذر التحميل: ${esc(error.message)}` : (data || []).map(n => `<div class="admin-item"><span><b>${esc(n.title)}</b><br><small>${n.published_at ? new Date(n.published_at).toLocaleString('ar-EG') : ''}</small> <small>· 👁 ${views[n.id] || 0} مشاهدة</small></span><span><button data-edit-news="${esc(n.id)}">تعديل</button> <button data-delete-news="${esc(n.id)}">حذف الخبر</button></span></div>`).join('') || 'لا توجد أخبار.';
     box.querySelectorAll('[data-edit-news]').forEach(b => b.onclick = () => editNews(b.dataset.editNews));
     box.querySelectorAll('[data-delete-news]').forEach(b => b.onclick = async () => {
       if (!confirm('حذف هذا الخبر نهائيًا؟')) return;
       const { error } = await db.from('news').delete().eq('id', b.dataset.deleteNews);
       newsMsg(error ? 'تعذر الحذف: ' + error.message : 'تم حذف الخبر.', error ? 'error' : 'success'); loadNews();
     });
+  }
+  async function newsViews(ids) {
+    if (!ids.length) return {};
+    const { data } = await db.from('content_views').select('item_id,views').eq('kind', 'news').in('item_id', ids);
+    return Object.fromEntries((data || []).map(v => [v.item_id, v.views]));
   }
   async function editNews(id) {
     const { data: n, error } = await db.from('news').select('*').eq('id', id).single();

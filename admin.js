@@ -38,6 +38,7 @@ async function showPanel() {
         }
 
         loadAds();
+        loadAdBusinessPicker();
         loadContentNotifications();
         loadAdminCategories();
     }
@@ -63,20 +64,43 @@ async function loadAds() {
     el('admin-list').innerHTML = current.map(a => `
         <div class="admin-item">
             <span>
+                ${a.image_url ? `<img src="${esc(a.image_url)}" alt="" style="width:64px;height:36px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-inline-end:8px">` : ''}
                 <b>${esc(a.title || 'إعلان')}</b>
-                — ${esc(a.placement)}
+                — ${esc(PLACEMENT_LABELS[a.placement] || a.placement)}
                 — ${a.active ? 'نشط' : 'متوقف'}
             </span>
 
             <span>
-                <button onclick="editAd('${a.id}')">تعديل</button>
-                <button onclick="toggleAd('${a.id}',${!a.active})">
+                <button type="button" onclick="editAd('${esc(a.id)}')">تعديل</button>
+                <button type="button" onclick="toggleAd('${esc(a.id)}',${!a.active})">
                     ${a.active ? 'إيقاف' : 'تشغيل'}
                 </button>
+                <button type="button" onclick="deleteAd('${esc(a.id)}')">حذف</button>
             </span>
         </div>
     `).join('') || 'لا توجد إعلانات بعد.';
 }
+
+const PLACEMENT_LABELS = { header: 'هيدر الموقع', top: 'أعلى الموقع', right: 'الجانب الأيمن', left: 'الجانب الأيسر', bottom: 'أسفل الموقع', popup: 'نافذة منبثقة', app_slider: 'شرائح التطبيق' };
+
+window.deleteAd = async id => {
+    const a = current.find(x => String(x.id) === String(id));
+    if (!confirm('حذف الإعلان «' + (a?.title || '') + '» نهائيًا؟')) return;
+    const { error } = await client.from('advertisements').delete().eq('id', id);
+    el('admin-message').textContent = error ? 'تعذر حذف الإعلان: ' + error.message : 'تم حذف الإعلان.';
+    if (!error && el('ad-id').value === String(id)) el('clear-ad').click();
+    loadAds();
+};
+
+async function loadAdBusinessPicker() {
+    const sel = el('ad-business'); if (!sel) return;
+    const { data } = await client.from('businesses').select('id,name').eq('status', 'published').order('name').limit(300);
+    sel.innerHTML = '<option value="">— بدون ربط —</option>' + (data || []).map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+}
+el('ad-business')?.addEventListener('change', () => {
+    const v = el('ad-business').value;
+    if (v) el('ad-target').value = location.origin + '/business.html?id=' + encodeURIComponent(v);
+});
 
 window.editAd = id => {
     const a = current.find(x => String(x.id) === String(id));
@@ -90,6 +114,9 @@ window.editAd = id => {
     el('ad-image-preview').hidden = !a.image_url;
     el('ad-target').value = a.target_url || '';
     el('ad-placement').value = a.placement || 'top';
+    el('ad-sort').value = a.sort_order ?? 0;
+    el('ad-business').value = '';
+    window.scrollTo({ top: el('ad-form').offsetTop - 20, behavior: 'smooth' });
     el('ad-start').value = a.start_date || '';
     el('ad-end').value = a.end_date || '';
     el('ad-active').checked = !!a.active;
@@ -198,6 +225,11 @@ el('ad-form').onsubmit = async e => {
         return;
     }
 
+    if (el('ad-placement').value !== 'app_slider' && !el('ad-target').value.trim()) {
+        el('admin-message').textContent = 'اكتب رابط المعلن (مطلوب لهذا المكان).';
+        return;
+    }
+
     const payload = {
         title: el('ad-title').value.trim(),
         image_url: imageUrl,
@@ -205,7 +237,8 @@ el('ad-form').onsubmit = async e => {
         placement: el('ad-placement').value,
         active: el('ad-active').checked,
         start_date: el('ad-start').value || null,
-        end_date: el('ad-end').value || null
+        end_date: el('ad-end').value || null,
+        sort_order: Number(el('ad-sort').value) || 0
     };
 
     const id = el('ad-id').value;
@@ -256,7 +289,7 @@ async function loadContentNotifications() {
             .limit(50)
     ]);
 
-    const bBox = el('business-admin-list');
+    const bBox = el('business-admin-list') || document.createElement('div'); // قائمة الأنشطة صارت في business-admin.js
     const oBox = el('offers-admin-list');
     const mBox = el('market-admin-list');
     const cBox = el('comments-admin-list');
@@ -546,75 +579,8 @@ window.toggleBusinessPin = async (id, v) => {
 // أقسام الأنشطة
 // =========================
 
-async function loadAdminCategories() {
-
-    const box = el('category-admin-list');
-    if (!box) return;
-
-    const { data, error } = await client
-        .from('business_categories')
-        .select('id,name,icon,is_active,sort_order')
-        .order('sort_order');
-
-    if (error) {
-        box.textContent = error.message;
-        return;
-    }
-
-    box.innerHTML = (data || []).map(c => `
-        <div class="admin-item">
-            <span>
-                ${c.icon || '✦'}
-                <b>${c.name}</b>
-                — ${c.is_active ? 'ظاهر' : 'مخفي'}
-            </span>
-
-            <button onclick="toggleCategory('${c.id}',${!c.is_active})">
-                ${c.is_active ? 'إخفاء' : 'إظهار'}
-            </button>
-        </div>
-    `).join('') || 'لا توجد أقسام.';
-}
-
-window.toggleCategory = async (id, v) => {
-
-    const { error } = await client
-        .from('business_categories')
-        .update({ is_active: v })
-        .eq('id', id);
-
-    el('admin-message').textContent = error
-        ? error.message
-        : 'تم تحديث القسم.';
-
-    loadAdminCategories();
-};
-
-document.getElementById('category-form')?.addEventListener('submit', async e => {
-
-    e.preventDefault();
-
-    const name = el('category-name').value.trim();
-    const icon = el('category-icon').value.trim() || '✦';
-
-    const { error } = await client
-        .from('business_categories')
-        .insert({
-            name,
-            icon,
-            is_active: true,
-            sort_order: 100
-        });
-
-    el('admin-message').textContent = error
-        ? error.message
-        : 'تمت إضافة القسم.';
-
-    if (!error) {
-        e.target.reset();
-        loadAdminCategories();
-    }
-});
+// إدارة الأقسام انتقلت إلى category-admin.js (إضافة وتعديل الأسماء والنقل والحذف)
+async function loadAdminCategories() {}
 
 // =========================
 // تشغيل لوحة الإدارة

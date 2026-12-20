@@ -51,7 +51,8 @@ async function fillBusinessCategories() {
     return;
   }
   // نطلب العمودين الأساسيين فقط؛ لا نعتمد على is_active أو sort_order حتى لا تختفي الأقسام بسبب قيمة أو عمود إضافي.
-  let { data, error } = await db.from('business_categories').select('id,name').order('name', { ascending: true });
+  let { data, error } = await db.from('business_categories').select('id,name,is_active,sort_order');
+  if (error) ({ data, error } = await db.from('business_categories').select('id,name').order('name', { ascending: true }));
   // Retry without ordering: some PostgREST schemas may reject ordering metadata while SELECT itself is allowed.
   if (error) ({ data, error } = await db.from('business_categories').select('id,name'));
 
@@ -61,7 +62,8 @@ async function fillBusinessCategories() {
     say('فشل تحميل الأقسام من Supabase: ' + (error.message || 'خطأ غير معروف') + ' (رمز: ' + (error.code || 'غير متاح') + '). تحقق من صلاحية SELECT وسياسة القراءة العامة لجدول business_categories.', true);
     return;
   }
-  const categories = (data || []).filter(row => row && row.id && row.name);
+  const categories = (data || []).filter(row => row && row.id && row.name && row.is_active !== false)
+    .sort((x, y) => (x.sort_order ?? 100) - (y.sort_order ?? 100) || String(x.name).localeCompare(String(y.name), 'ar'));
   select.innerHTML = '<option value="">اختر القسم المناسب لنشاطك</option>';
   categories.forEach(category => {
     const option = document.createElement('option');

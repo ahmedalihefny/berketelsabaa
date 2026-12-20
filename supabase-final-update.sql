@@ -2,6 +2,7 @@
 -- بوابة بركة السبع — ملف SQL النهائي الموحّد (v4)
 -- نفّذه مرة واحدة في Supabase > SQL Editor > New query > Run.
 -- آمن لإعادة التشغيل: لا يحذف جداول ولا بيانات (أخبار/محلات/تعليقات/سوق).
+-- نصيحة: خذ نسخة احتياطية قبل التشغيل (Database > Backups).
 -- يفترض وجود الجداول الأساسية ودالة public.is_site_admin() من supabase-update-full-portal.sql.
 -- يتضمن: دالة نشر الأنشطة، facebook_url، معرض صور الأخبار news_photos،
 --        النشر التلقائي/المراجعة، حدود الرفع، وحماية من السبام.
@@ -19,12 +20,13 @@ CREATE INDEX IF NOT EXISTS businesses_phone_idx ON public.businesses(phone, crea
 DO $$
 DECLARE r record;
 BEGIN
+  -- نستبدل فقط قيد الحالات القديم؛ و NOT VALID يعني: لا يفحص الصفوف الموجودة (لا يفشل بسببها) ويُطبَّق على الجديد فقط
   FOR r IN SELECT conname FROM pg_constraint
            WHERE conrelid='public.businesses'::regclass AND contype='c'
-             AND pg_get_constraintdef(oid) ILIKE '%status%'
+             AND pg_get_constraintdef(oid) ILIKE '%status%' AND pg_get_constraintdef(oid) ILIKE '%published%'
   LOOP EXECUTE format('ALTER TABLE public.businesses DROP CONSTRAINT %I', r.conname); END LOOP;
   ALTER TABLE public.businesses ADD CONSTRAINT businesses_status_check
-    CHECK (status IN ('published','pending','hidden','rejected','draft'));
+    CHECK (status IN ('published','pending','hidden','rejected','draft')) NOT VALID;
 END $$;
 
 -- 1) إعدادات الموقع: النشر التلقائي (الافتراضي مفعّل)
@@ -170,5 +172,87 @@ CREATE POLICY "editors delete news photos" ON public.news_photos FOR DELETE TO a
 -- DROP POLICY IF EXISTS "public submit business comments" ON public.business_comments;
 -- CREATE POLICY "public submit business comments" ON public.business_comments FOR INSERT TO anon, authenticated
 --   WITH CHECK (status IN ('pending','approved') AND length(trim(guest_name)) BETWEEN 2 AND 80 AND length(trim(comment)) BETWEEN 2 AND 1500);
+
+-- 9) الإعلانات: ظهورها لجميع الزوار + حذف/إضافة للمدير + مكان «شرائح التطبيق»
+--    (سياسات القراءة هنا إضافية ولا تحذف أي سياسة قائمة؛ إن كانت سياستك القديمة تقصر القراءة على المدير فهذه تفتحها للزوار للإعلانات النشطة فقط)
+ALTER TABLE public.advertisements ADD COLUMN IF NOT EXISTS sort_order int NOT NULL DEFAULT 0;
+ALTER TABLE public.advertisements ALTER COLUMN target_url DROP NOT NULL;
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT conname FROM pg_constraint
+           WHERE conrelid='public.advertisements'::regclass AND contype='c'
+             AND pg_get_constraintdef(oid) ILIKE '%placement%'
+  LOOP EXECUTE format('ALTER TABLE public.advertisements DROP CONSTRAINT %I', r.conname); END LOOP;
+END $$;
+ALTER TABLE public.advertisements ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON TABLE public.advertisements TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON TABLE public.advertisements TO authenticated;
+DROP POLICY IF EXISTS "public read live ads" ON public.advertisements;
+CREATE POLICY "public read live ads" ON public.advertisements FOR SELECT TO anon, authenticated
+  USING (active = true AND (start_date IS NULL OR start_date <= current_date) AND (end_date IS NULL OR end_date >= current_date));
+DROP POLICY IF EXISTS "admin manage ads" ON public.advertisements;
+CREATE POLICY "admin manage ads" ON public.advertisements FOR ALL TO authenticated
+  USING (public.is_site_admin()) WITH CHECK (public.is_site_admin());
+
+-- 10) صور الإعلانات والتحرير: الـ bucket عام للقراءة، والمدير فقط يرفع/يحذف داخل ads و editorial
+UPDATE storage.buckets SET public = true WHERE id = 'portal-media';
+DROP POLICY IF EXISTS "admin manage ads media" ON storage.objects;
+CREATE POLICY "admin manage ads media" ON storage.objects FOR ALL TO authenticated
+  USING (bucket_id = 'portal-media' AND (storage.foldername(name))[1] IN ('ads','editorial') AND public.is_site_admin())
+  WITH CHECK (bucket_id = 'portal-media' AND (storage.foldername(name))[1] IN ('ads','editorial') AND public.is_site_admin());
+
+-- 11) عدّاد مشاهدات كل خبر ونشاط وإعلان (يظهر للمدير فقط)
+CREATE TABLE IF NOT EXISTS public.content_views(
+  kind text NOT NULL CHECK (kind IN ('news','business','market','charity','offer')),
+  item_id uuid NOT NULL,
+  views bigint NOT NULL DEFAULT 0,
+  last_viewed timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (kind, item_id)
+);
+ALTER TABLE public.content_views ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.content_views FROM anon;
+GRANT SELECT ON TABLE public.content_views TO authenticated;
+DROP POLICY IF EXISTS "admin read views" ON public.content_views;
+CREATE POLICY "admin read views" ON public.content_views FOR SELECT TO authenticated USING (public.is_site_admin());
+
+CREATE OR REPLACE FUNCTION public.track_view(p_kind text, p_id uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE ok boolean := false;
+BEGIN
+  IF p_kind = 'news' THEN SELECT EXISTS(SELECT 1 FROM public.news WHERE id = p_id AND status = 'published') INTO ok;
+  ELSIF p_kind = 'business' THEN SELECT EXISTS(SELECT 1 FROM public.businesses WHERE id = p_id AND status = 'published') INTO ok;
+  ELSIF p_kind = 'market' THEN SELECT EXISTS(SELECT 1 FROM public.market_listings WHERE id = p_id AND status = 'published') INTO ok;
+  ELSIF p_kind = 'charity' THEN SELECT EXISTS(SELECT 1 FROM public.charity_cases WHERE id = p_id AND status = 'published') INTO ok;
+  END IF;
+  IF NOT ok THEN RETURN; END IF;
+  INSERT INTO public.content_views(kind, item_id, views) VALUES (p_kind, p_id, 1)
+  ON CONFLICT (kind, item_id) DO UPDATE SET views = public.content_views.views + 1, last_viewed = now();
+END $$;
+REVOKE ALL ON FUNCTION public.track_view(text, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.track_view(text, uuid) TO anon, authenticated;
+
+-- للتشخيص (اختياري): اعرض سياسات الإعلانات الحالية لتتأكد من ظهورها للزوار
+-- SELECT policyname, roles, cmd, qual FROM pg_policies WHERE tablename = 'advertisements';
+
+-- 12) إدارة أقسام الدليل: المدير يضيف ويعدّل اسم القسم ويخفيه ويحذفه.
+--     المحل مرتبط بالقسم بمعرّفه (category_id) وليس باسمه، لذلك تعديل اسم القسم يظهر تلقائيًا على كل محلاته.
+ALTER TABLE public.business_categories ADD COLUMN IF NOT EXISTS icon text;
+ALTER TABLE public.business_categories ADD COLUMN IF NOT EXISTS sort_order int NOT NULL DEFAULT 100;
+ALTER TABLE public.business_categories ADD COLUMN IF NOT EXISTS is_active boolean NOT NULL DEFAULT true;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='business_categories' AND column_name='slug') THEN
+    ALTER TABLE public.business_categories ALTER COLUMN slug DROP NOT NULL;
+  END IF;
+END $$;
+ALTER TABLE public.business_categories ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON TABLE public.business_categories TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON TABLE public.business_categories TO authenticated;
+DROP POLICY IF EXISTS "public read all business categories" ON public.business_categories;
+CREATE POLICY "public read all business categories" ON public.business_categories FOR SELECT TO anon, authenticated USING (true);
+DROP POLICY IF EXISTS "admin manage business categories" ON public.business_categories;
+CREATE POLICY "admin manage business categories" ON public.business_categories FOR ALL TO authenticated
+  USING (public.is_site_admin()) WITH CHECK (public.is_site_admin());
 
 NOTIFY pgrst, 'reload schema';

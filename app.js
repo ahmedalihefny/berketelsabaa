@@ -17,7 +17,7 @@
   function toast(t) { const x = $('toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { x.hidden = true; }, 2400); }
   const timeAgo = ms => { const s = Math.max(1, Math.round((Date.now() - ms) / 1000)); if (s < 60) return 'الآن'; const m = Math.round(s / 60); if (m < 60) return `منذ ${m} دقيقة`; const h = Math.round(m / 60); if (h < 24) return `منذ ${h} ساعة`; const d = Math.round(h / 24); return d < 30 ? `منذ ${d} يوم` : dateFmt(ms); };
 
-  const LOGO = '<svg viewBox="0 0 84 84" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d98a"/><stop offset="1" stop-color="#c8962c"/></linearGradient></defs><circle cx="22" cy="46" r="15" fill="#2e9b4f"/><circle cx="15" cy="40" r="9" fill="#3fb862"/><rect x="20" y="54" width="4" height="14" fill="#6b4a2b"/><rect x="40" y="10" width="7" height="52" rx="2" fill="url(#lg1)"/><path d="M38 12q5.5-14 11 0z" fill="url(#lg1)"/><rect x="41.5" y="20" width="4" height="4" rx="1" fill="#0d2552"/><path d="M50 64q15-30 30 0z" fill="#f1dfae"/><rect x="48" y="62" width="34" height="8" rx="2" fill="#d9bb7d"/><path d="M2 76C30 76 62 62 82 38" stroke="#0d0d0d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M2 73C30 73 62 59 82 35" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M2 70.5C30 70.5 62 56.5 82 32.5" stroke="#d81f2d" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>';
+  const LOGO = '<span class="lion"><img src="assets/lion-logo.jpg" alt="شعار بوابة بركة السبع"></span>';
 
   // ---------- المفضلة (محلية على الجهاز) ----------
   let fav = {}; try { fav = JSON.parse(store.get('bs_fav') || '{}') || {}; } catch { fav = {}; }
@@ -122,14 +122,35 @@
       <div id="home-news">${skeleton(2)}</div>`);
     setupSlider(root);
     if (!db) return failBox($('home-news'), () => route());
-    const { data, error } = await db.from('news').select('id,title,image_url,published_at,is_breaking').eq('status', 'published').order('published_at', { ascending: false }).limit(5);
+    const adsP = loadAppAds();
+    const { data, error } = await db.from('news').select('id,title,image_url,published_at,is_breaking').eq('status', 'published').order('published_at', { ascending: false }).limit(3);
     if (currentName !== 'home') return;
-    if (error) return failBox($('home-news'), () => route());
-    $('home-news').innerHTML = data.length ? data.slice(0, 3).map(miniNews).join('') : '<div class="empty">لا توجد أخبار منشورة حاليًا.</div>';
-    const slides = $('slides');
-    data.filter(n => safeUrl(n.image_url)).slice(0, 3).forEach(n => slides.insertAdjacentHTML('beforeend', `<a class="slide" href="news.html?id=${encodeURIComponent(n.id)}"><img src="${esc(safeUrl(n.image_url))}" alt="" loading="lazy"><div class="cap">${esc(n.title)}</div></a>`));
-    setupSlider(root);
+    if (error) failBox($('home-news'), () => route());
+    else $('home-news').innerHTML = data.length ? data.map(miniNews).join('') : '<div class="empty">لا توجد أخبار منشورة حاليًا.</div>';
+    const list = await adsP; if (currentName !== 'home') return;
+    if (list.length) {
+      $('slides').innerHTML = list.map(slideOf).join('');
+      setupSlider(root);
+    }
   };
+  // شرائح الواجهة = إعلانات المدير (مكان «واجهة التطبيق»)، وإن لم توجد فالصورة الافتراضية للموقع
+  async function loadAppAds() {
+    try {
+      const { data, error } = await db.from('advertisements').select('*').eq('placement', 'app_slider').eq('active', true);
+      if (error) return [];
+      const now = new Date();
+      return (data || []).filter(a => safeUrl(a.image_url) && (!a.start_date || new Date(a.start_date) <= now) && (!a.end_date || new Date(a.end_date + 'T23:59:59') >= now))
+        .sort((x, y) => (x.sort_order || 0) - (y.sort_order || 0) || String(x.id).localeCompare(String(y.id)));
+    } catch { return []; }
+  }
+  function slideOf(a) {
+    const img = `<img src="${esc(safeUrl(a.image_url))}" alt="${esc(a.title || 'إعلان')}" loading="lazy"><span class="ad-chip">إعلان</span>${a.title ? `<div class="cap">${esc(a.title)}</div>` : ''}`;
+    let href = a.target_url ? safeUrl(a.target_url) : '';
+    if (!href) return `<div class="slide">${img}</div>`;
+    const same = new URL(href).origin === location.origin;
+    if (same) { const u = new URL(href); href = u.pathname.replace(/^\//, '') + u.search + u.hash; }
+    return `<a class="slide" href="${esc(href)}"${same ? '' : ' target="_blank" rel="noopener sponsored"'}>${img}</a>`;
+  }
   function setupSlider(root) {
     const slides = root.querySelector('#slides'), dots = root.querySelector('#dots'); if (!slides) return;
     const n = slides.children.length, dir = getComputedStyle(slides).direction === 'rtl' ? -1 : 1;
@@ -146,7 +167,8 @@
   const emojiOf = n => (EMOJI.find(([re]) => re.test(n)) || [0, '🏪'])[1];
   routes.categories = async () => {
     const root = mount(`<div class="cat-grid"><a class="cat" href="#news"><span class="e">📰</span>الأخبار والأحداث</a><a class="cat" href="#market"><span class="e">🛒</span>سوق البركة</a><a class="cat" href="#charity"><span class="e">🤝</span>الحالات الخيرية</a><a class="cat" href="offers.html"><span class="e">🏷️</span>العروض</a></div><h2 style="color:var(--navy);margin:20px 0 0;font-size:1.1rem">أقسام المحلات والخدمات</h2><div class="cat-grid" id="cats">${skeleton(2)}</div>`);
-    const { data, error } = await db.from('business_categories').select('id,name').order('name');
+    const { data: all, error } = await db.from('business_categories').select('id,name,is_active,sort_order').order('sort_order');
+    const data = (all || []).filter(c => c.is_active !== false);
     const box = root.querySelector('#cats'); if (error) return failBox(box, () => route());
     box.innerHTML = (data || []).map(c => `<a class="cat" href="#shops?cat=${encodeURIComponent(c.id)}"><span class="e">${emojiOf(c.name)}</span>${esc(c.name)}</a>`).join('') || '<div class="empty">لا توجد أقسام بعد.</div>';
   };
@@ -166,7 +188,8 @@
     const kind = KINDS[params.get('kind')];
     if (kind) { top.querySelector('.top-title').textContent = kind.title; }
     const root = mount(`<input id="q" class="search" type="search" placeholder="ابحث عن محل أو خدمة…" enterkeyhint="search"><div class="chips" id="chips"></div><div class="grid" id="list"></div><button type="button" class="more-btn" id="more" hidden>عرض المزيد من المحلات</button>`);
-    const { data: cats } = await db.from('business_categories').select('id,name').order('name');
+    const { data: allCats } = await db.from('business_categories').select('id,name,is_active,sort_order').order('sort_order');
+    const cats = (allCats || []).filter(c => c.is_active !== false);
     if (currentName !== 'shops') return;
     let scope = cats || [], kindIds = null;
     if (kind) { kindIds = scope.filter(c => kind.re.test(c.name)).map(c => c.id); scope = scope.filter(c => kindIds.includes(c.id)); }
