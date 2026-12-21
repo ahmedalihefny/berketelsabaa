@@ -81,7 +81,7 @@ async function loadAds() {
     `).join('') || 'لا توجد إعلانات بعد.';
 }
 
-const PLACEMENT_LABELS = { header: 'هيدر الموقع', top: 'أعلى الموقع', right: 'الجانب الأيمن', left: 'الجانب الأيسر', bottom: 'أسفل الموقع', popup: 'نافذة منبثقة', app_slider: 'شرائح التطبيق' };
+const PLACEMENT_LABELS = { header: 'هيدر الموقع', top: 'أعلى الموقع', right: 'الجانب الأيمن', left: 'الجانب الأيسر', bottom: 'أسفل الموقع', popup: 'نافذة منبثقة', app_slider: 'شرائح التطبيق', section_all: 'كل الصفحات الداخلية', section_news: 'أعلى الأخبار', section_shops: 'أعلى المحلات', section_market: 'أعلى سوق البركة', section_offers: 'أعلى العروض', section_charity: 'أعلى الخيرية' };
 
 window.deleteAd = async id => {
     const a = current.find(x => String(x.id) === String(id));
@@ -225,7 +225,7 @@ el('ad-form').onsubmit = async e => {
         return;
     }
 
-    if (el('ad-placement').value !== 'app_slider' && !el('ad-target').value.trim()) {
+    if (el('ad-placement').value !== 'app_slider' && !el('ad-placement').value.startsWith('section_') && !el('ad-target').value.trim()) {
         el('admin-message').textContent = 'اكتب رابط المعلن (مطلوب لهذا المكان).';
         return;
     }

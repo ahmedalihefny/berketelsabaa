@@ -54,7 +54,7 @@
       top.innerHTML = `<button type="button" class="icon-btn" data-back aria-label="رجوع">${icon('i-back')}</button><div class="top-title">${esc(title)}</div>${search}`;
     }
   }
-  function mount(html) { const s = document.createElement('section'); s.className = 'view'; s.innerHTML = html; view.replaceChildren(s); return s; }
+  function mount(html) { const s = document.createElement('section'); s.className = 'view'; s.innerHTML = html; view.replaceChildren(s); const p = AD_PAGE[currentName]; if (p && s.querySelector('.sec-ad')) sectionAd(s, p); return s; }
   function parseHash() { const [n, qs] = location.hash.slice(1).split('?'); return { name: routes[n] ? n : 'home', params: new URLSearchParams(qs || '') }; }
   async function route() {
     const { name, params } = parseHash();
@@ -163,10 +163,50 @@
   }
 
   // ---------- الأقسام ----------
+
+  // ---------- مربع الإعلان أعلى كل قسم (تتحكم به الإدارة) ----------
+  const AD_BOX = '<div class="sec-ad"></div>';
+  const AD_PAGE = { news: 'news', shops: 'shops', categories: 'shops', market: 'market', charity: 'charity' };
+  let adCache = null;
+  async function getAdData() {
+    if (adCache && Date.now() - adCache.at < 60000) return adCache;
+    let list = [], settings = null;
+    try {
+      const [x, y] = await Promise.all([db.from('advertisements').select('*').eq('active', true), db.from('site_settings').select('*').eq('id', true).maybeSingle()]);
+      list = x.data || []; settings = y.data;
+    } catch {}
+    adCache = { at: Date.now(), list, settings }; return adCache;
+  }
+  function slideForSection(a) {
+    const img = `<img src="${esc(safeUrl(a.image_url))}" alt="${esc(a.title || 'إعلان')}" loading="lazy">`;
+    let href = a.target_url ? safeUrl(a.target_url) : '';
+    if (!href) return `<div class="sa-slide">${img}</div>`;
+    const same = new URL(href).origin === location.origin;
+    if (same) { const u = new URL(href); href = u.pathname.replace(/^\//, '') + u.search + u.hash; }
+    return `<a class="sa-slide" href="${esc(href)}"${same ? '' : ' target="_blank" rel="noopener sponsored"'}>${img}</a>`;
+  }
+  async function sectionAd(root, page) {
+    const host = root.querySelector('.sec-ad'); if (!host) return;
+    const { list, settings } = await getAdData(); if (!host.isConnected) return;
+    const now = new Date();
+    const live = list.filter(a => (a.placement === 'section_' + page || a.placement === 'section_all') && safeUrl(a.image_url) && (!a.start_date || new Date(a.start_date) <= now) && (!a.end_date || new Date(a.end_date + 'T23:59:59') >= now))
+      .sort((x, y) => (x.sort_order || 0) - (y.sort_order || 0) || String(x.id).localeCompare(String(y.id)));
+    if (!live.length) {
+      if (settings && settings.show_ad_placeholder === false) { host.remove(); return; }
+      host.innerHTML = `<a class="sec-ad-ph" href="https://wa.me/${WA}?text=${encodeURIComponent('أرغب في الإعلان في تطبيق بوابة بركة السبع وقراها')}" target="_blank" rel="noopener">📢 أعلن هنا — احجز مساحتك الإعلانية</a>`; return;
+    }
+    host.innerHTML = `<div class="sa-track">${live.map(slideForSection).join('')}</div><span class="ad-chip">إعلان</span>${live.length > 1 ? `<div class="dots">${live.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}`;
+    if (live.length < 2) return;
+    const track = host.querySelector('.sa-track'), dots = [...host.querySelectorAll('.dots i')], dir = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+    const idx = () => Math.round(Math.abs(track.scrollLeft) / (track.clientWidth || 1));
+    track.onscroll = () => { const k = idx(); dots.forEach((d, i) => d.classList.toggle('on', i === k)); };
+    timers.push(setInterval(() => { if (document.hidden) return; track.scrollTo({ left: dir * ((idx() + 1) % live.length) * track.clientWidth, behavior: 'smooth' }); }, 5000));
+  }
+
   const EMOJI = [[/مطعم|كافي|حلويات|مأكولات/, '🍽️'], [/عياد|طب|صيدل|مستشف|معمل/, '🩺'], [/ملاب|أزياء|ازياء|ملبس/, '👗'], [/سوبر|بقال|خضار|فاكه|لحوم/, '🛒'], [/كهرب|سباك|صيانة|ورش|نجار|حداد/, '🔧'], [/تعليم|مدرس|حضان|دروس|كتب/, '🎓'], [/سيارات|ميكانيك|قطع غيار|موتوسيكل/, '🚗'], [/مواد بناء|عقار|مقاول/, '🏗️'], [/تجميل|حلاق|كوافير/, '💈'], [/هواتف|موبايل|كمبيوتر|إلكترون|الكترون/, '📱']];
   const emojiOf = n => (EMOJI.find(([re]) => re.test(n)) || [0, '🏪'])[1];
   routes.categories = async () => {
-    const root = mount(`<div class="cat-grid"><a class="cat" href="#news"><span class="e">📰</span>الأخبار والأحداث</a><a class="cat" href="#market"><span class="e">🛒</span>سوق البركة</a><a class="cat" href="#charity"><span class="e">🤝</span>الحالات الخيرية</a><a class="cat" href="offers.html"><span class="e">🏷️</span>العروض</a></div><h2 style="color:var(--navy);margin:20px 0 0;font-size:1.1rem">أقسام المحلات والخدمات</h2><div class="cat-grid" id="cats">${skeleton(2)}</div>`);
+    const root = mount(`${AD_BOX}<div class="cat-grid"><a class="cat" href="#news"><span class="e">📰</span>الأخبار والأحداث</a><a class="cat" href="#market"><span class="e">🛒</span>سوق البركة</a><a class="cat" href="#charity"><span class="e">🤝</span>الحالات الخيرية</a><a class="cat" href="offers.html"><span class="e">🏷️</span>العروض</a></div><h2 style="color:var(--navy);margin:20px 0 0;font-size:1.1rem">أقسام المحلات والخدمات</h2><div class="cat-grid" id="cats">${skeleton(2)}</div>`);
     const { data: all, error } = await db.from('business_categories').select('id,name,is_active,sort_order').order('sort_order');
     const data = (all || []).filter(c => c.is_active !== false);
     const box = root.querySelector('#cats'); if (error) return failBox(box, () => route());
@@ -175,7 +215,7 @@
 
   // ---------- الأخبار ----------
   routes.news = async () => {
-    const root = mount('<div id="breaking"></div><div class="list" id="list"></div><button type="button" class="more-btn" id="more" hidden>عرض المزيد من الأخبار</button>');
+    const root = mount(AD_BOX + '<div id="breaking"></div><div class="list" id="list"></div><button type="button" class="more-btn" id="more" hidden>عرض المزيد من الأخبار</button>');
     await paged(root.querySelector('#list'), root.querySelector('#more'), (a, b) => db.from('news').select('id,title,excerpt,image_url,published_at,is_breaking').eq('status', 'published').order('published_at', { ascending: false }).range(a, b), newsCard, 'لا توجد أخبار منشورة حاليًا.');
   };
 
@@ -187,7 +227,7 @@
   routes.shops = async params => {
     const kind = KINDS[params.get('kind')];
     if (kind) { top.querySelector('.top-title').textContent = kind.title; }
-    const root = mount(`<input id="q" class="search" type="search" placeholder="ابحث عن محل أو خدمة…" enterkeyhint="search"><div class="chips" id="chips"></div><div class="grid" id="list"></div><button type="button" class="more-btn" id="more" hidden>عرض المزيد من المحلات</button>`);
+    const root = mount(`${AD_BOX}<input id="q" class="search" type="search" placeholder="ابحث عن محل أو خدمة…" enterkeyhint="search"><div class="chips" id="chips"></div><div class="grid" id="list"></div><button type="button" class="more-btn" id="more" hidden>عرض المزيد من المحلات</button>`);
     const { data: allCats } = await db.from('business_categories').select('id,name,is_active,sort_order').order('sort_order');
     const cats = (allCats || []).filter(c => c.is_active !== false);
     if (currentName !== 'shops') return;
@@ -215,7 +255,7 @@
 
   // ---------- سوق البركة ----------
   routes.market = async () => {
-    const root = mount(`<input id="q" class="search" type="search" placeholder="ابحث في سوق البركة…" enterkeyhint="search"><div class="chips" id="chips"><button type="button" class="chip on" data-cond="">الكل</button><button type="button" class="chip" data-cond="new">جديد</button><button type="button" class="chip" data-cond="used">مستعمل</button></div><div class="grid" id="list"></div><button type="button" class="more-btn" id="more" hidden>عرض المزيد</button>`);
+    const root = mount(`${AD_BOX}<div class="cta-wrap"><a class="cta green" id="add-product" href="market.html#add-listing">${icon('i-mega')}أضف منتجك في سوق البركة</a></div><input id="q" class="search" type="search" placeholder="ابحث في سوق البركة…" enterkeyhint="search"><div class="chips" id="chips"><button type="button" class="chip on" data-cond="">الكل</button><button type="button" class="chip" data-cond="new">جديد</button><button type="button" class="chip" data-cond="used">مستعمل</button></div><div class="grid" id="list"></div><button type="button" class="more-btn" id="more" hidden>عرض المزيد</button>`);
     let cond = ''; const q = root.querySelector('#q');
     const reload = await paged(root.querySelector('#list'), root.querySelector('#more'), (a, b) => {
       let s = db.from('market_listings').select('id,title,price,image_urls,item_condition').eq('status', 'published');
@@ -229,7 +269,7 @@
 
   // ---------- الحالات الخيرية ----------
   routes.charity = async () => {
-    const root = mount('<p class="note">حالات إنسانية موثّقة من أهل البلد. تواصل مباشرة مع الجهة المسؤولة عن كل حالة.</p><div class="list" id="list">' + skeleton(2) + '</div>');
+    const root = mount(AD_BOX + '<p class="note">حالات إنسانية موثّقة من أهل البلد. تواصل مباشرة مع الجهة المسؤولة عن كل حالة.</p><div class="list" id="list">' + skeleton(2) + '</div>');
     const list = root.querySelector('#list');
     const { data, error } = await db.from('charity_cases').select('id,title,details,image_url,donation_method,donation_details,contact_info,created_at').eq('status', 'published').order('created_at', { ascending: false }).limit(60);
     if (error) return failBox(list, () => route());

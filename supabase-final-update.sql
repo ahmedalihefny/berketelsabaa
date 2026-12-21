@@ -255,4 +255,7 @@ DROP POLICY IF EXISTS "admin manage business categories" ON public.business_cate
 CREATE POLICY "admin manage business categories" ON public.business_categories FOR ALL TO authenticated
   USING (public.is_site_admin()) WITH CHECK (public.is_site_admin());
 
+-- 13) مربعات الإعلانات داخل الصفحات: مفتاح إظهار/إخفاء مربع «أعلن هنا» عند عدم وجود إعلان (الافتراضي: يظهر)
+ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS show_ad_placeholder boolean NOT NULL DEFAULT true;
+
 NOTIFY pgrst, 'reload schema';

@@ -1,7 +1,7 @@
 const db = window.portalDb;
 const $ = (s, r=document) => r.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl = v => { try { const u=new URL(v, location.href); return ['http:','https:'].includes(u.protocol) ? u.href : ''; } catch { return ''; } };
+const safeUrl = v => { if (!v) return ''; try { const u=new URL(v, location.href); return ['http:','https:'].includes(u.protocol) ? u.href : ''; } catch { return ''; } };
 function scrollLatest(direction){const el=$('#latest-track');if(el)el.scrollBy({left:direction*240,behavior:'smooth'});}
 async function rows(table, select, setup){if(!db)return [];let q=db.from(table).select(select);if(setup)q=setup(q);const {data,error}=await q;if(error){console.error(table,error.message);return [];}return data||[];}
 const dateFmt=d=>d?new Date(d).toLocaleDateString('ar-EG'):'حديثاً';
@@ -101,3 +101,25 @@ async function countVisit(){const node=$('#visitor-count');if(!node||!db)return;
 document.addEventListener('DOMContentLoaded',countVisit);
 
 document.addEventListener('DOMContentLoaded',()=>{if(!document.querySelector('.floating-whatsapp')){const a=document.createElement('a');a.className='floating-whatsapp';a.href='https://wa.me/201092094265';a.target='_blank';a.rel='noopener';a.textContent='☏';a.setAttribute('aria-label','تواصل عبر واتساب');document.body.appendChild(a);}});
+
+// مربع الإعلانات أعلى كل صفحة داخلية (الأخبار/المحلات/السوق/العروض/الخيرية) — تتحكم به الإدارة من «إدارة الإعلانات»
+async function sectionAds(){
+  const host=document.getElementById('section-ad');if(!host||!db)return;
+  const page=host.dataset.page||'all';let list=[],settings=null;
+  try{const [a,st]=await Promise.all([db.from('advertisements').select('*').eq('active',true),db.from('site_settings').select('*').eq('id',true).maybeSingle()]);list=a.data||[];settings=st.data;}catch(e){console.warn('section ads',e);}
+  const now=new Date();
+  const live=list.filter(a=>(a.placement==='section_'+page||a.placement==='section_all')&&safeUrl(a.image_url)&&(!a.start_date||new Date(a.start_date)<=now)&&(!a.end_date||new Date(a.end_date+'T23:59:59')>=now)).sort((x,y)=>(x.sort_order||0)-(y.sort_order||0)||String(x.id).localeCompare(String(y.id)));
+  if(!live.length){
+    if(settings&&settings.show_ad_placeholder===false)return;
+    host.innerHTML='<a class="ad-unit ad-placeholder" href="https://wa.me/201092094265?text='+encodeURIComponent('أرغب في الإعلان في بوابة بركة السبع وقراها')+'" target="_blank" rel="noopener">📢 أعلن هنا — احجز مساحتك الإعلانية في بوابة بركة السبع</a>';return;
+  }
+  const slide=a=>{const u=safeUrl(a.target_url),img=`<img src="${esc(safeUrl(a.image_url))}" alt="${esc(a.title||'إعلان')}" loading="lazy">`;if(!u)return `<div class="sa-slide">${img}</div>`;const same=new URL(u).origin===location.origin;return `<a class="sa-slide" href="${esc(u)}"${same?'':' target="_blank" rel="noopener sponsored"'}>${img}</a>`;};
+  host.innerHTML=`<div class="sa-track">${live.map(slide).join('')}</div><span class="ad-label">إعلان</span>${live.length>1?`<div class="sa-dots">${live.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`;
+  if(live.length<2)return;
+  const track=host.querySelector('.sa-track'),dots=[...host.querySelectorAll('.sa-dots i')],dir=getComputedStyle(track).direction==='rtl'?-1:1;
+  const idx=()=>Math.round(Math.abs(track.scrollLeft)/(track.clientWidth||1));let paused=false;
+  track.addEventListener('scroll',()=>{const k=idx();dots.forEach((d,i)=>d.classList.toggle('on',i===k));});
+  track.addEventListener('touchstart',()=>{paused=true;},{passive:true});track.addEventListener('touchend',()=>setTimeout(()=>{paused=false;},4000));
+  setInterval(()=>{if(paused||document.hidden)return;track.scrollTo({left:dir*((idx()+1)%live.length)*track.clientWidth,behavior:'smooth'});},5000);
+}
+document.addEventListener('DOMContentLoaded',sectionAds);

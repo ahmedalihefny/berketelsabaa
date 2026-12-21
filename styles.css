@@ -107,3 +107,15 @@
 .mini-tag{display:inline-block;border-radius:999px;padding:0 9px;font-size:.72rem;font-weight:700;background:#e8eef8;color:#31456b}
 .mini-tag.st-published{background:#e1f6ea;color:#0f7a43}.mini-tag.st-pending{background:#fff3d6;color:#8a5a00}.mini-tag.st-hidden,.mini-tag.st-rejected{background:#fde4e1;color:#b42318}
 .admin-actions{display:flex;flex-wrap:wrap;gap:6px}
+
+/* مربع الإعلان داخل الصفحات (أعلى كل قسم) */
+.section-ad{position:relative;margin:14px 0 6px;border-radius:16px;overflow:hidden}
+.section-ad:empty{display:none}
+.section-ad .sa-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px}
+.section-ad .sa-track::-webkit-scrollbar{display:none}
+.section-ad .sa-slide{flex:0 0 100%;scroll-snap-align:center;display:block;background:#eef2f8}
+.section-ad .sa-slide img{display:block;width:100%;height:auto;max-height:280px;object-fit:cover}
+.section-ad .ad-label{position:absolute;top:8px;inset-inline-start:8px;background:#0007;color:#fff;border-radius:999px;font-size:11px;padding:1px 9px}
+.section-ad .sa-dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.section-ad .sa-dots i{width:7px;height:7px;border-radius:50%;background:#fff9}.section-ad .sa-dots i.on{background:#fff;width:18px;border-radius:5px}
+.section-ad .ad-placeholder{display:flex;align-items:center;justify-content:center;min-height:70px;border:2px dashed #cfd8e6;border-radius:16px;background:#f7f9fc;color:#5d6b82;font-weight:700;text-align:center;padding:10px}

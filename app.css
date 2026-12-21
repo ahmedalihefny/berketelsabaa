@@ -174,3 +174,17 @@ svg.ti{width:46px;height:46px;overflow:visible}
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 30px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);color:#fff;border-radius:999px;padding:10px 22px;font-weight:700;z-index:80;background:rgba(13,37,82,.78);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,.3);box-shadow:0 12px 30px rgba(0,0,0,.4);animation:rise .3s var(--spring);white-space:nowrap}
 @media (min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.tiles{gap:16px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* زر إضافة المنتج (أخضر مضيء) */
+.cta.green{background:linear-gradient(180deg,rgba(70,220,140,.97),rgba(20,163,94,.97) 55%,rgba(10,120,70,.98));box-shadow:0 12px 28px rgba(20,163,94,.5),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18);animation:glowGreen 2.2s ease-in-out infinite}
+@keyframes glowGreen{50%{box-shadow:0 12px 38px rgba(40,230,140,.75),0 0 0 6px rgba(70,220,140,.22),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18)}}
+
+/* مربع الإعلان أعلى كل قسم */
+.sec-ad{position:relative;border-radius:24px;overflow:hidden;padding:4px;margin:0 0 14px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-b);box-shadow:var(--sh)}
+.sec-ad:empty{display:none}
+.sec-ad .sa-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px}
+.sec-ad .sa-track::-webkit-scrollbar{display:none}
+.sec-ad .sa-slide{flex:0 0 100%;scroll-snap-align:center;display:block}
+.sec-ad .sa-slide img{display:block;width:100%;height:auto;border-radius:20px}
+.sec-ad .dots{bottom:10px}
+.sec-ad-ph{display:flex;align-items:center;justify-content:center;min-height:64px;padding:10px;text-align:center;font-weight:800;color:var(--blue);border-radius:20px;border:2px dashed rgba(47,124,240,.45);background:rgba(255,255,255,.4)}

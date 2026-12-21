@@ -132,6 +132,55 @@
         }
       ],
       "destination": "/api/share?type=charity"
+    },
+    {
+      "source": "/news.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|BingPreview|YandexBot|DuckDuckBot|Baiduspider|Applebot|Google-InspectionTool|AdsBot-Google).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/news-share?seo=1"
+    },
+    {
+      "source": "/business.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|BingPreview|YandexBot|DuckDuckBot|Baiduspider|Applebot|Google-InspectionTool|AdsBot-Google).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/share?type=business&seo=1"
+    },
+    {
+      "source": "/market.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|BingPreview|YandexBot|DuckDuckBot|Baiduspider|Applebot|Google-InspectionTool|AdsBot-Google).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/share?type=market&seo=1"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     }
   ]
 }
