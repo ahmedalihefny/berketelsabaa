@@ -181,6 +181,26 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
+    },
+    {
+      "source": "/news.html",
+      "destination": "/news-page.html"
+    },
+    {
+      "source": "/business.html",
+      "destination": "/business-page.html"
+    },
+    {
+      "source": "/market.html",
+      "destination": "/market-page.html"
+    },
+    {
+      "source": "/offers.html",
+      "destination": "/offers-page.html"
+    },
+    {
+      "source": "/charity.html",
+      "destination": "/charity-page.html"
     }
   ]
 }
