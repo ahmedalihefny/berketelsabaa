@@ -3,6 +3,7 @@
 const SUPABASE_URL = 'https://eedoifqwlorhjaonqgls.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_HCKpHpoI5aq_kO1KCEnG9Q_YUmVHTDT';
 const SITE_URL = 'https://berketelsabaa.vercel.app';
+const seo = require('../lib/seo.js');
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -26,6 +27,19 @@ module.exports = async (req, res) => {
     if (!news) {
       res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8');
       return res.end('<!doctype html><html lang="ar"><meta charset="utf-8"><title>الخبر غير موجود</title><p>الخبر غير موجود أو غير منشور.</p></html>');
+    }
+
+    // وضع محركات البحث: صفحة كاملة بمحتوى الخبر + NewsArticle، بلا تحويل
+    if (String(req.query?.seo || '') === '1') {
+      let photos = [];
+      try { photos = (await seo.rest(`news_photos?news_id=eq.${encodeURIComponent(id)}&select=photo_url&order=sort_order.asc&limit=20`)).map(p => seo.httpsOnly(p.photo_url)).filter(Boolean); } catch {}
+      const page = `${SITE_URL}/news.html?id=${encodeURIComponent(id)}`;
+      const main = seo.httpsOnly(news.image_url) || `${SITE_URL}/assets/lion-logo.jpg`;
+      const desc = seo.clip(news.excerpt || news.content, 200) || 'أخبار بركة السبع وقراها';
+      const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: String(news.title || '').slice(0, 110), image: [main, ...photos], datePublished: news.published_at, dateModified: news.updated_at || news.published_at, mainEntityOfPage: page, inLanguage: 'ar', author: { '@type': 'Organization', name: seo.SITE_NAME }, publisher: { '@type': 'Organization', name: seo.SITE_NAME, logo: { '@type': 'ImageObject', url: `${SITE_URL}/assets/lion-logo.jpg` } }, articleBody: seo.clip(news.content, 5000) };
+      const body = `<article><h1>${seo.esc(news.title)}</h1>${news.published_at ? `<time datetime="${seo.esc(news.published_at)}">${seo.esc(new Date(news.published_at).toISOString().slice(0, 10))}</time>` : ''}<img src="${seo.esc(main)}" alt="${seo.esc(news.title)}">${news.excerpt ? `<p><strong>${seo.esc(news.excerpt)}</strong></p>` : ''}${seo.paragraphs(news.content)}${photos.map(u => `<img src="${seo.esc(u)}" alt="${seo.esc(news.title)}" loading="lazy">`).join('')}</article>`;
+      res.status(200); res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+      return res.end(seo.seoPage({ title: news.title || 'خبر', description: desc, canonical: page, image: main, ogType: 'article', ld, body }));
     }
 
     const title = esc(news.title || 'أخبار بركة السبع وقراها');
