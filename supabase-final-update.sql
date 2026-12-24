@@ -258,4 +258,47 @@ CREATE POLICY "admin manage business categories" ON public.business_categories F
 -- 13) مربعات الإعلانات داخل الصفحات: مفتاح إظهار/إخفاء مربع «أعلن هنا» عند عدم وجود إعلان (الافتراضي: يظهر)
 ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS show_ad_placeholder boolean NOT NULL DEFAULT true;
 
+-- 14) العروض: إنشاء الجدول إن لم يكن موجودًا + الأعمدة + الصلاحيات + السياسات
+--     (كان جدول العروض معرَّفًا في ملف قديم فقط؛ هذا القسم يغني عنه)
+CREATE TABLE IF NOT EXISTS public.offers (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
+  details text NOT NULL,
+  image_url text NOT NULL,
+  expires_at date,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.offers ADD COLUMN IF NOT EXISTS business_id uuid;
+ALTER TABLE public.offers ADD COLUMN IF NOT EXISTS details text;
+ALTER TABLE public.offers ADD COLUMN IF NOT EXISTS image_url text;
+ALTER TABLE public.offers ADD COLUMN IF NOT EXISTS expires_at date;
+ALTER TABLE public.offers ADD COLUMN IF NOT EXISTS active boolean NOT NULL DEFAULT true;
+ALTER TABLE public.offers ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
+-- علاقة العرض بالمحل (يحتاجها الموقع ليعرض اسم المحل داخل العرض)
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.offers'::regclass AND contype = 'f' AND confrelid = 'public.businesses'::regclass) THEN
+    ALTER TABLE public.offers ADD CONSTRAINT offers_business_id_fkey FOREIGN KEY (business_id) REFERENCES public.businesses(id) ON DELETE CASCADE NOT VALID;
+  END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS offers_active_idx ON public.offers(active, created_at DESC);
+ALTER TABLE public.offers ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT ON TABLE public.offers TO anon, authenticated;
+GRANT UPDATE, DELETE ON TABLE public.offers TO authenticated;
+
+DROP POLICY IF EXISTS "public read active offers" ON public.offers;
+CREATE POLICY "public read active offers" ON public.offers FOR SELECT TO anon, authenticated
+  USING (active = true OR public.is_site_admin());
+DROP POLICY IF EXISTS "public add offers" ON public.offers;
+CREATE POLICY "public add offers" ON public.offers FOR INSERT TO anon, authenticated
+  WITH CHECK (
+    EXISTS (SELECT 1 FROM public.businesses b WHERE b.id = business_id AND b.status = 'published')
+    AND length(btrim(details)) BETWEEN 5 AND 600
+    AND image_url LIKE 'https://%/storage/v1/object/public/portal-media/submissions/offers/%'
+  );
+DROP POLICY IF EXISTS "admin manage offers" ON public.offers;
+CREATE POLICY "admin manage offers" ON public.offers FOR ALL TO authenticated
+  USING (public.is_site_admin()) WITH CHECK (public.is_site_admin());
+
 NOTIFY pgrst, 'reload schema';
